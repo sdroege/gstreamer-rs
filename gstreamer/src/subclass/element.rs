@@ -169,15 +169,19 @@ pub trait ElementImplExt: ElementImpl {
             let data = Self::type_data();
             let parent_class = data.as_ref().parent_class() as *mut ffi::GstElementClass;
 
-            (*parent_class)
-                .release_pad
-                .map(|f| {
-                    f(
-                        self.obj().unsafe_cast_ref::<Element>().to_glib_none().0,
-                        pad.to_glib_none().0,
-                    )
-                })
-                .unwrap_or(())
+            if let Some(f) = (*parent_class).release_pad {
+                f(
+                    self.obj().unsafe_cast_ref::<Element>().to_glib_none().0,
+                    pad.to_glib_none().0,
+                )
+            } else if self.obj().remove_pad(pad).is_err() {
+                crate::warning!(
+                    crate::CAT_RUST,
+                    imp = self,
+                    "Failed to remove pad {}",
+                    pad.name()
+                );
+            }
         }
     }
 
