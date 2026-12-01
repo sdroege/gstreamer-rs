@@ -47,6 +47,11 @@ pub const MODELINFO_DIRECTION_UNKNOWN: GstAnalyticsModelInfoTensorDirection = 0;
 pub const MODELINFO_DIRECTION_INPUT: GstAnalyticsModelInfoTensorDirection = 1;
 pub const MODELINFO_DIRECTION_OUTPUT: GstAnalyticsModelInfoTensorDirection = 2;
 
+pub type GstAnalyticsVideoError = c_int;
+pub const GST_ANALYTICS_VIDEO_ERROR_UNSUPPORTED_DIMS: GstAnalyticsVideoError = 0;
+pub const GST_ANALYTICS_VIDEO_ERROR_UNSUPPORTED_FORMAT: GstAnalyticsVideoError = 1;
+pub const GST_ANALYTICS_VIDEO_ERROR_CAPS_MISMATCH: GstAnalyticsVideoError = 2;
+
 pub type GstSegmentationType = c_int;
 pub const GST_SEGMENTATION_TYPE_SEMANTIC: GstSegmentationType = 0;
 pub const GST_SEGMENTATION_TYPE_INSTANCE: GstSegmentationType = 1;
@@ -255,8 +260,11 @@ pub struct GstAnalyticsMtdImpl {
             gpointer,
         ) -> gboolean,
     >,
-    pub mtd_meta_clear: Option<unsafe extern "C" fn(*mut gst::GstBuffer, *mut GstAnalyticsMtd)>,
-    pub _reserved: [gpointer; 19],
+    pub mtd_meta_clear: Option<unsafe extern "C" fn(*const GstAnalyticsMtd)>,
+    pub mtd_meta_update_ids: Option<
+        unsafe extern "C" fn(*mut gst::GstBuffer, *mut GstAnalyticsMtd, *mut c_uint, c_uint),
+    >,
+    pub _reserved: [gpointer; 18],
 }
 
 impl ::std::fmt::Debug for GstAnalyticsMtdImpl {
@@ -265,6 +273,7 @@ impl ::std::fmt::Debug for GstAnalyticsMtdImpl {
             .field("name", &self.name)
             .field("mtd_meta_transform", &self.mtd_meta_transform)
             .field("mtd_meta_clear", &self.mtd_meta_clear)
+            .field("mtd_meta_update_ids", &self.mtd_meta_update_ids)
             .finish()
     }
 }
@@ -418,6 +427,37 @@ impl ::std::fmt::Debug for GstAnalyticsTrackingMtd {
         f.debug_struct(&format!("GstAnalyticsTrackingMtd @ {self:p}"))
             .field("id", &self.id)
             .field("meta", &self.meta)
+            .finish()
+    }
+}
+
+#[derive(Copy, Clone)]
+#[repr(C)]
+pub struct GstAnalyticsVideoTensorLayout {
+    pub format: gst_video::GstVideoFormat,
+    pub width: c_int,
+    pub height: c_int,
+    pub channels: c_int,
+    pub planar: gboolean,
+    pub batch_dim: c_int,
+    pub channels_dim: c_int,
+    pub height_dim: c_int,
+    pub width_dim: c_int,
+    pub _gst_reserved: [gpointer; 4],
+}
+
+impl ::std::fmt::Debug for GstAnalyticsVideoTensorLayout {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
+        f.debug_struct(&format!("GstAnalyticsVideoTensorLayout @ {self:p}"))
+            .field("format", &self.format)
+            .field("width", &self.width)
+            .field("height", &self.height)
+            .field("channels", &self.channels)
+            .field("planar", &self.planar)
+            .field("batch_dim", &self.batch_dim)
+            .field("channels_dim", &self.channels_dim)
+            .field("height_dim", &self.height_dim)
+            .field("width_dim", &self.width_dim)
             .finish()
     }
 }
@@ -1126,6 +1166,12 @@ unsafe extern "C" {
         type_: GstAnalyticsMtdType,
         rlt_mtd: *mut GstAnalyticsMtd,
     ) -> gboolean;
+    #[cfg(feature = "v1_30")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+    pub fn gst_analytics_relation_meta_remove_mtd(
+        meta: *mut GstAnalyticsRelationMeta,
+        an_meta_id: c_uint,
+    ) -> gboolean;
     pub fn gst_analytics_relation_meta_set_relation(
         meta: *mut GstAnalyticsRelationMeta,
         type_: GstAnalyticsRelTypes,
@@ -1302,6 +1348,27 @@ unsafe extern "C" {
         last_seen: gst::GstClockTime,
     ) -> gboolean;
     pub fn gst_analytics_tracking_mtd_get_mtd_type() -> GstAnalyticsMtdType;
+
+    //=========================================================================
+    // GstAnalyticsVideoTensorLayout
+    //=========================================================================
+    #[cfg(feature = "v1_30")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+    pub fn gst_analytics_video_tensor_layout_from_caps(
+        dims: *const size_t,
+        dims_count: size_t,
+        s: *const gst::GstStructure,
+        layout: *mut GstAnalyticsVideoTensorLayout,
+        error: *mut *mut glib::GError,
+    ) -> gboolean;
+    #[cfg(feature = "v1_30")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+    pub fn gst_analytics_video_tensor_layout_from_dims(
+        dims: *const size_t,
+        dims_count: size_t,
+        layout: *mut GstAnalyticsVideoTensorLayout,
+        error: *mut *mut glib::GError,
+    ) -> gboolean;
 
     //=========================================================================
     // GstTensor
@@ -1525,6 +1592,26 @@ unsafe extern "C" {
         bb2_w: c_int,
         bb2_h: c_int,
     ) -> c_float;
+    #[cfg(feature = "v1_30")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+    pub fn gst_analytics_inference_caps_has_tensor_group(
+        caps: *const gst::GstCaps,
+        group_id: *const c_char,
+    ) -> gboolean;
+    #[cfg(feature = "v1_30")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+    pub fn gst_analytics_inference_transform_sink_caps(
+        caps: *mut gst::GstCaps,
+        restrictions: *mut gst::GstCaps,
+        model_tensorgroups: *const gst::GstStructure,
+        group_id: *const c_char,
+    ) -> *mut gst::GstCaps;
+    #[cfg(feature = "v1_30")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+    pub fn gst_analytics_inference_transform_src_caps(
+        caps: *mut gst::GstCaps,
+        restrictions: *mut gst::GstCaps,
+    ) -> *mut gst::GstCaps;
     pub fn gst_analytics_relation_get_length(instance: *const GstAnalyticsRelationMeta) -> size_t;
     pub fn gst_analytics_relation_meta_api_get_type() -> GType;
     #[cfg(feature = "v1_30")]
@@ -1533,5 +1620,24 @@ unsafe extern "C" {
     #[cfg(feature = "v1_26")]
     #[cfg_attr(docsrs, doc(cfg(feature = "v1_26")))]
     pub fn gst_tensor_meta_api_get_type() -> GType;
+    #[cfg(feature = "v1_30")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+    pub fn gst_analytics_video_error_quark() -> glib::GQuark;
+    #[cfg(feature = "v1_30")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+    pub fn gst_analytics_video_format_guess(
+        base_format: gst_video::GstVideoFormat,
+        data_type: GstTensorDataType,
+        out_format: *mut gst_video::GstVideoFormat,
+        error: *mut *mut glib::GError,
+    ) -> gboolean;
+    #[cfg(feature = "v1_30")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+    pub fn gst_analytics_video_scales_offsets_are_identity(
+        scales: *const c_double,
+        offsets: *const c_double,
+        n_channels: c_uint,
+        data_type: GstTensorDataType,
+    ) -> gboolean;
 
 }

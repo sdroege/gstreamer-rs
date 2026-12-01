@@ -29,6 +29,8 @@ int main() {
     printf("%s;%zu;%zu\n", "GstAnalyticsTensorProvenanceMtd", sizeof(GstAnalyticsTensorProvenanceMtd), alignof(GstAnalyticsTensorProvenanceMtd));
     printf("%s;%zu;%zu\n", "GstAnalyticsTextMtd", sizeof(GstAnalyticsTextMtd), alignof(GstAnalyticsTextMtd));
     printf("%s;%zu;%zu\n", "GstAnalyticsTrackingMtd", sizeof(GstAnalyticsTrackingMtd), alignof(GstAnalyticsTrackingMtd));
+    printf("%s;%zu;%zu\n", "GstAnalyticsVideoError", sizeof(GstAnalyticsVideoError), alignof(GstAnalyticsVideoError));
+    printf("%s;%zu;%zu\n", "GstAnalyticsVideoTensorLayout", sizeof(GstAnalyticsVideoTensorLayout), alignof(GstAnalyticsVideoTensorLayout));
     printf("%s;%zu;%zu\n", "GstSegmentationType", sizeof(GstSegmentationType), alignof(GstSegmentationType));
     printf("%s;%zu;%zu\n", "GstTensor", sizeof(GstTensor), alignof(GstTensor));
     printf("%s;%zu;%zu\n", "GstTensorDataType", sizeof(GstTensorDataType), alignof(GstTensorDataType));
