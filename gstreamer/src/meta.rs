@@ -530,6 +530,7 @@ impl<'a, T, U> MetaRefMut<'a, T, U> {
 
     #[cfg(feature = "v1_24")]
     #[cfg_attr(docsrs, doc(cfg(feature = "v1_24")))]
+    #[doc(alias = "gst_meta_clear")]
     pub fn clear(&mut self) -> Result<(), glib::BoolError>
     where
         T: MetaAPI,
@@ -537,8 +538,14 @@ impl<'a, T, U> MetaRefMut<'a, T, U> {
         unsafe {
             let info = *(*self.upcast_ref().as_ptr()).info;
 
+            #[allow(unused_variables)]
             if let Some(clear_func) = info.clear_func {
+                #[cfg(not(feature = "v1_30"))]
                 clear_func(self.buffer.as_mut_ptr(), self.upcast_mut().as_mut_ptr());
+
+                #[cfg(feature = "v1_30")]
+                ffi::gst_meta_clear(self.buffer.as_mut_ptr(), self.upcast_mut().as_mut_ptr());
+
                 Ok(())
             } else {
                 Err(glib::bool_error!("Failed to clear meta"))
