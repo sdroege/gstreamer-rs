@@ -906,6 +906,7 @@ pub type GstVideoConvertScaleFormatLossFunc = Option<
         *const gst::GstCapsFeatures,
         *const gst::GstStructure,
         *mut gst::GstStructure,
+        gpointer,
     ) -> c_int,
 >;
 pub type GstVideoDmabufSyncHandlerReleaseBuffer = Option<unsafe extern "C" fn(gpointer, gpointer)>;
@@ -3872,6 +3873,12 @@ unsafe extern "C" {
     //=========================================================================
     // GstVideoFrame
     //=========================================================================
+    #[cfg(feature = "v1_30")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+    pub fn gst_video_frame_check_tightly_packed(
+        frame: *const GstVideoFrame,
+        tightly_packed: *mut gboolean,
+    ) -> gboolean;
     pub fn gst_video_frame_copy(dest: *mut GstVideoFrame, src: *const GstVideoFrame) -> gboolean;
     pub fn gst_video_frame_copy_plane(
         dest: *mut GstVideoFrame,
@@ -5533,6 +5540,7 @@ unsafe extern "C" {
         flags: GstVideoConvertScaleFixateFlags,
         caps: *mut gst::GstCaps,
         othercaps: *mut gst::GstCaps,
+        user_data: gpointer,
     ) -> *mut gst::GstCaps;
     pub fn gst_video_crop_meta_api_get_type() -> GType;
     #[cfg(feature = "v1_26")]

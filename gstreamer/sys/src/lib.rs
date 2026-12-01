@@ -6425,6 +6425,9 @@ unsafe extern "C" {
         api: GType,
         valid_tags: *mut *const c_char,
     ) -> gboolean;
+    #[cfg(feature = "v1_30")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+    pub fn gst_meta_clear(buffer: *mut GstBuffer, meta: *mut GstMeta);
     #[cfg(feature = "v1_24")]
     #[cfg_attr(docsrs, doc(cfg(feature = "v1_24")))]
     pub fn gst_meta_deserialize(

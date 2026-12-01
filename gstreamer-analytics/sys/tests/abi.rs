@@ -350,6 +350,20 @@ const RUST_LAYOUTS: &[(&str, Layout)] = &[
         },
     ),
     (
+        "GstAnalyticsVideoError",
+        Layout {
+            size: size_of::<GstAnalyticsVideoError>(),
+            alignment: align_of::<GstAnalyticsVideoError>(),
+        },
+    ),
+    (
+        "GstAnalyticsVideoTensorLayout",
+        Layout {
+            size: size_of::<GstAnalyticsVideoTensorLayout>(),
+            alignment: align_of::<GstAnalyticsVideoTensorLayout>(),
+        },
+    ),
+    (
         "GstSegmentationType",
         Layout {
             size: size_of::<GstSegmentationType>(),
@@ -421,6 +435,9 @@ const RUST_CONSTANTS: &[(&str, &str)] = &[
     ("(guint) GST_ANALYTICS_REL_TYPE_NONE", "0"),
     ("(guint) GST_ANALYTICS_REL_TYPE_N_TO_N", "16"),
     ("(guint) GST_ANALYTICS_REL_TYPE_RELATE_TO", "8"),
+    ("(gint) GST_ANALYTICS_VIDEO_ERROR_CAPS_MISMATCH", "2"),
+    ("(gint) GST_ANALYTICS_VIDEO_ERROR_UNSUPPORTED_DIMS", "0"),
+    ("(gint) GST_ANALYTICS_VIDEO_ERROR_UNSUPPORTED_FORMAT", "1"),
     (
         "GST_CAPS_FEATURE_META_GST_ANALYTICS_BATCH_META",
         "meta:GstAnalyticsBatchMeta",
