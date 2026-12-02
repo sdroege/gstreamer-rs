@@ -323,6 +323,27 @@ impl<T> VideoFrame<T> {
         planes
     }
 
+    #[cfg(feature = "v1_30")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+    #[doc(alias = "gst_video_frame_check_tightly_packed")]
+    pub fn check_tightly_packed(&self) -> Result<bool, glib::BoolError> {
+        let mut is_tightly_packed = std::mem::MaybeUninit::uninit();
+
+        let res: bool = unsafe {
+            from_glib(ffi::gst_video_frame_check_tightly_packed(
+                &self.frame,
+                is_tightly_packed.as_mut_ptr(),
+            ))
+        };
+
+        if res {
+            let is_tightly_packed = unsafe { from_glib(is_tightly_packed.assume_init()) };
+            Ok(is_tightly_packed)
+        } else {
+            Err(glib::bool_error!("Failed to check layout"))
+        }
+    }
+
     #[inline]
     pub unsafe fn from_glib_full(frame: ffi::GstVideoFrame) -> Self {
         Self {
@@ -657,6 +678,27 @@ impl<T> VideoFrameRef<T> {
         }
 
         planes
+    }
+
+    #[cfg(feature = "v1_30")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+    #[doc(alias = "gst_video_frame_check_tightly_packed")]
+    pub fn check_tightly_packed(&self) -> Result<bool, glib::BoolError> {
+        let mut is_tightly_packed = std::mem::MaybeUninit::uninit();
+
+        let res: bool = unsafe {
+            from_glib(ffi::gst_video_frame_check_tightly_packed(
+                &self.frame,
+                is_tightly_packed.as_mut_ptr(),
+            ))
+        };
+
+        if res {
+            let is_tightly_packed = unsafe { from_glib(is_tightly_packed.assume_init()) };
+            Ok(is_tightly_packed)
+        } else {
+            Err(glib::bool_error!("Failed to check layout"))
+        }
     }
 }
 
@@ -1080,5 +1122,62 @@ mod tests {
         let uv_data = frame.plane_data(1).unwrap();
         assert_eq!(uv_data.len(), 320 * 120);
         assert_eq!(uv_data[0], 42);
+    }
+
+    #[cfg(feature = "v1_30")]
+    #[test]
+    fn test_check_tightly_packed() {
+        gst::init().unwrap();
+
+        let readable_check_format = |fmt| {
+            let info = crate::VideoInfo::builder(fmt, 320, 240).build().unwrap();
+            let buffer = gst::Buffer::with_size(info.size()).unwrap();
+            let frame = VideoFrame::from_buffer_readable(buffer, &info).unwrap();
+            frame.check_tightly_packed()
+        };
+
+        let writeable_check_format = |fmt| {
+            let info = crate::VideoInfo::builder(fmt, 320, 240).build().unwrap();
+            let buffer = gst::Buffer::with_size(info.size()).unwrap();
+            let frame = VideoFrame::from_buffer_writable(buffer, &info).unwrap();
+            frame.check_tightly_packed()
+        };
+
+        let readable_ref_check_format = |fmt| {
+            let info = crate::VideoInfo::builder(fmt, 320, 240).build().unwrap();
+            let buffer = gst::Buffer::with_size(info.size()).unwrap();
+            let frame = VideoFrame::from_buffer_readable(buffer, &info).unwrap();
+            let frame = frame.as_video_frame_ref();
+            frame.check_tightly_packed()
+        };
+
+        let writeable_ref_check_format = |fmt| {
+            let info = crate::VideoInfo::builder(fmt, 320, 240).build().unwrap();
+            let buffer = gst::Buffer::with_size(info.size()).unwrap();
+            let mut frame = VideoFrame::from_buffer_writable(buffer, &info).unwrap();
+            let frame = frame.as_mut_video_frame_ref();
+            frame.check_tightly_packed()
+        };
+
+        let check_format = |fmt| {
+            [
+                readable_check_format(fmt),
+                readable_ref_check_format(fmt),
+                writeable_check_format(fmt),
+                writeable_ref_check_format(fmt),
+            ]
+        };
+
+        // Check a format which is tightly packed
+        let results = check_format(crate::VideoFormat::Rgba);
+        assert!(results.into_iter().all(|res| { res.is_ok_and(|t| t) }));
+
+        // Check a format which is not tigtly packed
+        let results = check_format(crate::VideoFormat::Iyu1);
+        assert!(results.into_iter().all(|res| res.is_ok_and(|t| !t)));
+
+        // Check a format which is neither
+        let results = check_format(crate::VideoFormat::Uyvp);
+        assert!(results.into_iter().all(|res| res.is_err()));
     }
 }
