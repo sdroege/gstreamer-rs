@@ -124,6 +124,9 @@ pub use self::flags::NavigationModifierType;
 pub use self::flags::VideoBufferFlags;
 pub use self::flags::VideoChromaSite;
 pub use self::flags::VideoCodecFrameFlags;
+#[cfg(feature = "v1_30")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+pub use self::flags::VideoConvertScaleFixateFlags;
 #[cfg(feature = "v1_20")]
 #[cfg_attr(docsrs, doc(cfg(feature = "v1_20")))]
 pub use self::flags::VideoDecoderRequestSyncPointFlags;

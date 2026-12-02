@@ -31,6 +31,7 @@ generate = [
     "GstVideo.VideoAncillaryDID16",
     "GstVideo.VideoBufferPool",
     "GstVideo.VideoChromaMode",
+    "GstVideo.VideoConvertScaleFixateFlags",
     "GstVideo.VideoDecoderRequestSyncPointFlags",
     "GstVideo.VideoDitherMethod",
     "GstVideo.VideoFormatFlags",

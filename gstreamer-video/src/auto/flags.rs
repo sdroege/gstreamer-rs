@@ -465,6 +465,46 @@ impl From<VideoCodecFrameFlags> for glib::Value {
     }
 }
 
+#[cfg(feature = "v1_30")]
+bitflags! {
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+    #[doc(alias = "GstVideoConvertScaleFixateFlags")]
+    pub struct VideoConvertScaleFixateFlags: u32 {
+        #[doc(alias = "GST_VIDEO_CONVERTSCALE_FIXATE_FLAG_NONE")]
+        const NONE = ffi::GST_VIDEO_CONVERTSCALE_FIXATE_FLAG_NONE as _;
+        #[doc(alias = "GST_VIDEO_CONVERTSCALE_FIXATE_FLAG_FORMAT")]
+        const FORMAT = ffi::GST_VIDEO_CONVERTSCALE_FIXATE_FLAG_FORMAT as _;
+        #[doc(alias = "GST_VIDEO_CONVERTSCALE_FIXATE_FLAG_SIZE")]
+        const SIZE = ffi::GST_VIDEO_CONVERTSCALE_FIXATE_FLAG_SIZE as _;
+        #[doc(alias = "GST_VIDEO_CONVERTSCALE_FIXATE_FLAG_DEFAULT_COLORIMETRY")]
+        const DEFAULT_COLORIMETRY = ffi::GST_VIDEO_CONVERTSCALE_FIXATE_FLAG_DEFAULT_COLORIMETRY as _;
+    }
+}
+
+#[cfg(feature = "v1_30")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+#[doc(hidden)]
+impl IntoGlib for VideoConvertScaleFixateFlags {
+    type GlibType = ffi::GstVideoConvertScaleFixateFlags;
+
+    #[inline]
+    fn into_glib(self) -> ffi::GstVideoConvertScaleFixateFlags {
+        self.bits()
+    }
+}
+
+#[cfg(feature = "v1_30")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+#[doc(hidden)]
+impl FromGlib<ffi::GstVideoConvertScaleFixateFlags> for VideoConvertScaleFixateFlags {
+    #[inline]
+    unsafe fn from_glib(value: ffi::GstVideoConvertScaleFixateFlags) -> Self {
+        skip_assert_initialized!();
+        Self::from_bits_truncate(value)
+    }
+}
+
 #[cfg(feature = "v1_20")]
 bitflags! {
     #[cfg_attr(docsrs, doc(cfg(feature = "v1_20")))]
