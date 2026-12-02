@@ -310,6 +310,16 @@ mod pad_template;
 pub use pad_template::PadTemplateBuilder;
 
 pub mod param_spec;
+#[cfg(feature = "v1_30")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+pub use crate::param_spec::{
+    PROP_KIND_BITRATE, PROP_KIND_COLOR, PROP_KIND_FIELD_EXTENSIONS, PROP_KIND_FIELD_MIMETYPES,
+    PROP_KIND_FIELD_SUBTYPE, PROP_KIND_FIELD_UNIT, PROP_KIND_FONT, PROP_KIND_LOCATION,
+    PROP_KIND_NETWORK, PROP_KIND_SECURITY, PROP_KIND_SUBTYPE_ARGB, PROP_KIND_SUBTYPE_DESC,
+    PROP_KIND_SUBTYPE_DIRECTORY, PROP_KIND_SUBTYPE_HOSTNAME, PROP_KIND_SUBTYPE_PASSWORD,
+    PROP_KIND_SUBTYPE_PATH, PROP_KIND_SUBTYPE_PATTERN, PROP_KIND_SUBTYPE_URI,
+    PROP_KIND_UNIT_BITS_PER_SEC, PROP_KIND_UNIT_BYTES_PER_SEC, PROP_KIND_UNIT_KILOBITS_PER_SEC,
+};
 pub use crate::param_spec::{ParamSpecArray, ParamSpecFraction};
 
 mod functions;
@@ -390,6 +400,8 @@ pub mod prelude {
     pub use crate::bus_windows::WindowsBusExtManual;
     #[cfg(feature = "v1_18")]
     pub use crate::gtype::PluginApiExt;
+    #[cfg(feature = "v1_30")]
+    pub use crate::param_spec::GstParamSpecExt;
     pub use crate::{
         auto::traits::*,
         bin::GstBinExtManual,

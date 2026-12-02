@@ -234,7 +234,7 @@ checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 [[package]]
 name = "cairo-rs"
 version = "0.23.0-alpha"
-source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#0d766056fc087089632b836166d7b2a00b5f40d8"
+source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#42fe401dcdc5e1486db3f374ad52d179ff74fd17"
 dependencies = [
  "bitflags 2.13.2",
  "cairo-sys-rs",
@@ -245,7 +245,7 @@ dependencies = [
 [[package]]
 name = "cairo-sys-rs"
 version = "0.23.0-alpha"
-source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#0d766056fc087089632b836166d7b2a00b5f40d8"
+source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#42fe401dcdc5e1486db3f374ad52d179ff74fd17"
 dependencies = [
  "glib-sys",
  "libc",
@@ -829,7 +829,7 @@ dependencies = [
 [[package]]
 name = "gio"
 version = "0.23.0-alpha"
-source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#0d766056fc087089632b836166d7b2a00b5f40d8"
+source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#42fe401dcdc5e1486db3f374ad52d179ff74fd17"
 dependencies = [
  "futures-channel",
  "futures-core",
@@ -845,7 +845,7 @@ dependencies = [
 [[package]]
 name = "gio-sys"
 version = "0.23.0-alpha"
-source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#0d766056fc087089632b836166d7b2a00b5f40d8"
+source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#42fe401dcdc5e1486db3f374ad52d179ff74fd17"
 dependencies = [
  "glib-sys",
  "gobject-sys",
@@ -874,7 +874,7 @@ dependencies = [
 [[package]]
 name = "glib"
 version = "0.23.0-alpha"
-source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#0d766056fc087089632b836166d7b2a00b5f40d8"
+source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#42fe401dcdc5e1486db3f374ad52d179ff74fd17"
 dependencies = [
  "bitflags 2.13.2",
  "futures-channel",
@@ -893,7 +893,7 @@ dependencies = [
 [[package]]
 name = "glib-macros"
 version = "0.23.0-alpha"
-source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#0d766056fc087089632b836166d7b2a00b5f40d8"
+source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#42fe401dcdc5e1486db3f374ad52d179ff74fd17"
 dependencies = [
  "heck",
  "proc-macro2",
@@ -904,7 +904,7 @@ dependencies = [
 [[package]]
 name = "glib-sys"
 version = "0.23.0-alpha"
-source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#0d766056fc087089632b836166d7b2a00b5f40d8"
+source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#42fe401dcdc5e1486db3f374ad52d179ff74fd17"
 dependencies = [
  "libc",
  "system-deps",
@@ -979,7 +979,7 @@ dependencies = [
 [[package]]
 name = "gobject-sys"
 version = "0.23.0-alpha"
-source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#0d766056fc087089632b836166d7b2a00b5f40d8"
+source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#42fe401dcdc5e1486db3f374ad52d179ff74fd17"
 dependencies = [
  "glib-sys",
  "libc",
@@ -2676,7 +2676,7 @@ dependencies = [
 [[package]]
 name = "pango"
 version = "0.23.0-alpha"
-source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#0d766056fc087089632b836166d7b2a00b5f40d8"
+source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#42fe401dcdc5e1486db3f374ad52d179ff74fd17"
 dependencies = [
  "gio",
  "glib",
@@ -2686,7 +2686,7 @@ dependencies = [
 [[package]]
 name = "pango-sys"
 version = "0.23.0-alpha"
-source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#0d766056fc087089632b836166d7b2a00b5f40d8"
+source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#42fe401dcdc5e1486db3f374ad52d179ff74fd17"
 dependencies = [
  "glib-sys",
  "gobject-sys",
@@ -2697,7 +2697,7 @@ dependencies = [
 [[package]]
 name = "pangocairo"
 version = "0.23.0-alpha"
-source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#0d766056fc087089632b836166d7b2a00b5f40d8"
+source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#42fe401dcdc5e1486db3f374ad52d179ff74fd17"
 dependencies = [
  "cairo-rs",
  "glib",
@@ -2708,7 +2708,7 @@ dependencies = [
 [[package]]
 name = "pangocairo-sys"
 version = "0.23.0-alpha"
-source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#0d766056fc087089632b836166d7b2a00b5f40d8"
+source = "git+https://github.com/gtk-rs/gtk-rs-core?branch=main#42fe401dcdc5e1486db3f374ad52d179ff74fd17"
 dependencies = [
  "cairo-sys-rs",
  "glib-sys",
