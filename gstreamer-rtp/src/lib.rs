@@ -62,7 +62,9 @@ pub mod prelude {
     #[cfg_attr(docsrs, doc(cfg(feature = "v1_20")))]
     pub use crate::rtp_header_extension::RTPHeaderExtensionExtManual;
     pub use crate::{
-        auto::traits::*, rtp_base_depayload::RTPBaseDepayloadExtManual, rtp_buffer::RTPBufferExt,
+        auto::traits::*,
+        rtp_base_depayload::RTPBaseDepayloadExtManual,
+        rtp_buffer::{RTPBufferExt, RTPFlagsExt},
     };
 }
 

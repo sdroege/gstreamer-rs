@@ -466,6 +466,42 @@ impl RTPBufferExt for gst::Buffer {
     }
 }
 
+pub trait RTPFlagsExt {
+    // rustdoc-stripper-ignore-next
+    /// Get the RTP buffer flags set on this buffer.
+    ///
+    /// The RTP buffer flags live in the same word as [`gst::BufferFlags`], but start right above
+    /// `GST_BUFFER_FLAG_LAST`, so they are not reachable through [`gst::BufferRef::flags`]. This
+    /// only returns the known flags; for completely unknown flag bits direct access to the
+    /// mini-object's flags field is required.
+    fn rtp_flags(&self) -> crate::RTPBufferFlags;
+
+    // rustdoc-stripper-ignore-next
+    /// Set the given RTP buffer flags on this buffer (see [`RTPFlagsExt::rtp_flags`]).
+    fn set_rtp_flag(&mut self, flags: crate::RTPBufferFlags);
+
+    // rustdoc-stripper-ignore-next
+    /// Unset the given RTP buffer flags on this buffer (see [`RTPFlagsExt::rtp_flags`]).
+    fn unset_rtp_flag(&mut self, flags: crate::RTPBufferFlags);
+}
+
+impl RTPFlagsExt for gst::BufferRef {
+    #[inline]
+    fn rtp_flags(&self) -> crate::RTPBufferFlags {
+        unsafe { crate::RTPBufferFlags::from_bits_truncate((*self.as_ptr()).mini_object.flags) }
+    }
+
+    #[inline]
+    fn set_rtp_flag(&mut self, flags: crate::RTPBufferFlags) {
+        unsafe { (*self.as_mut_ptr()).mini_object.flags |= flags.bits() }
+    }
+
+    #[inline]
+    fn unset_rtp_flag(&mut self, flags: crate::RTPBufferFlags) {
+        unsafe { (*self.as_mut_ptr()).mini_object.flags &= !flags.bits() }
+    }
+}
+
 #[doc(alias = "gst_rtp_buffer_compare_seqnum")]
 pub fn compare_seqnum(seqnum1: u16, seqnum2: u16) -> i32 {
     skip_assert_initialized!();
@@ -499,6 +535,27 @@ pub fn ext_timestamp(exttimestamp: &mut u64, timestamp: u32) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_rtp_flags() {
+        gst::init().unwrap();
+
+        let mut buffer = gst::Buffer::new_rtp_with_sizes(16, 0, 0).unwrap();
+        assert_eq!(buffer.rtp_flags(), crate::RTPBufferFlags::empty());
+        // Baseline of the standard flags: RTP flag manipulation must not affect them.
+        let std_flags = buffer.flags();
+
+        // Setting RTP flags must not affect the standard buffer flags:
+        let refbuf = buffer.make_mut();
+        refbuf.set_rtp_flag(crate::RTPBufferFlags::REDUNDANT);
+        assert_eq!(buffer.rtp_flags(), crate::RTPBufferFlags::REDUNDANT);
+        assert_eq!(buffer.flags(), std_flags);
+
+        let refbuf = buffer.make_mut();
+        refbuf.unset_rtp_flag(crate::RTPBufferFlags::REDUNDANT);
+        assert_eq!(buffer.rtp_flags(), crate::RTPBufferFlags::empty());
+        assert_eq!(buffer.flags(), std_flags);
+    }
 
     #[test]
     fn test_map() {
