@@ -4,6 +4,8 @@ use std::{mem, ptr};
 
 use crate::ffi;
 use glib::translate::{IntoGlib, ToGlibPtr, from_glib, from_glib_full};
+#[allow(unused_imports)]
+use gst::prelude::*;
 
 #[doc(alias = "gst_video_convert_sample")]
 pub fn convert_sample(
@@ -144,6 +146,113 @@ pub fn convert_sample_future(
     Box::pin(future)
 }
 
+#[cfg(feature = "v1_30")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+#[doc(alias = "gst_video_convertscale_fixate_caps")]
+pub fn convertscale_fixate_caps(
+    object: &impl IsA<gst::Object>,
+    direction: gst::PadDirection,
+    orientation: crate::VideoOrientationMethod,
+    flags: crate::VideoConvertScaleFixateFlags,
+    caps: &gst::CapsRef,
+    other_caps: &gst::CapsRef,
+) -> Option<gst::Caps> {
+    skip_assert_initialized!();
+
+    unsafe {
+        ffi::gst_video_convertscale_fixate_caps(
+            object.as_ref().to_glib_none().0,
+            direction.into_glib(),
+            orientation.into_glib(),
+            None,
+            flags.into_glib(),
+            caps.as_mut_ptr(),
+            other_caps.as_mut_ptr(),
+            std::ptr::null_mut() as glib::ffi::gpointer,
+        )
+        .as_ref()
+        .map(|caps| gst::Caps::from_glib_full(caps))
+    }
+}
+
+#[cfg(feature = "v1_30")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+#[doc(alias = "gst_video_convertscale_fixate_caps")]
+pub fn convertscale_fixate_caps_with_format_loss_func<O, F>(
+    object: &O,
+    direction: gst::PadDirection,
+    orientation: crate::VideoOrientationMethod,
+    flags: crate::VideoConvertScaleFixateFlags,
+    caps: &gst::CapsRef,
+    other_caps: &gst::CapsRef,
+    format_loss: F,
+) -> Option<gst::Caps>
+where
+    O: IsA<gst::Object>,
+    F: FnMut(
+        &O,
+        &crate::VideoFormatInfo,
+        &crate::VideoFormatInfo,
+        &gst::CapsFeaturesRef,
+        &gst::StructureRef,
+        &gst::StructureRef,
+    ) -> i32,
+{
+    skip_assert_initialized!();
+
+    unsafe {
+        unsafe extern "C" fn format_loss_trampoline<O, F>(
+            object: *mut gst::ffi::GstObject,
+            in_info: *const ffi::GstVideoFormatInfo,
+            out_info: *const ffi::GstVideoFormatInfo,
+            out_features: *const gst::ffi::GstCapsFeatures,
+            ins: *const gst::ffi::GstStructure,
+            outs: *mut gst::ffi::GstStructure,
+            user_data: glib::ffi::gpointer,
+        ) -> i32
+        where
+            O: IsA<gst::Object>,
+            F: FnMut(
+                &O,
+                &crate::VideoFormatInfo,
+                &crate::VideoFormatInfo,
+                &gst::CapsFeaturesRef,
+                &gst::StructureRef,
+                &gst::StructureRef,
+            ) -> i32,
+        {
+            unsafe {
+                let format_loss = &mut *(user_data as *mut F);
+                let object = gst::Object::from_glib_ptr_borrow(&object).unsafe_cast_ref();
+
+                format_loss(
+                    object,
+                    &crate::VideoFormatInfo::from_ptr(in_info),
+                    &crate::VideoFormatInfo::from_ptr(out_info),
+                    gst::CapsFeaturesRef::from_glib_borrow(out_features),
+                    gst::StructureRef::from_glib_borrow(ins),
+                    gst::StructureRef::from_glib_borrow(outs),
+                )
+            }
+        }
+
+        let user_data: Box<F> = Box::new(format_loss);
+
+        ffi::gst_video_convertscale_fixate_caps(
+            object.as_ref().to_glib_none().0,
+            direction.into_glib(),
+            orientation.into_glib(),
+            Some(format_loss_trampoline::<O, F>),
+            flags.into_glib(),
+            caps.as_mut_ptr(),
+            other_caps.as_mut_ptr(),
+            Box::into_raw(user_data) as glib::ffi::gpointer,
+        )
+        .as_ref()
+        .map(|caps| gst::Caps::from_glib_full(caps))
+    }
+}
+
 #[doc(alias = "gst_video_calculate_display_ratio")]
 pub fn calculate_display_ratio(
     video_width: u32,
@@ -233,6 +342,7 @@ pub fn video_make_raw_caps(
 
 #[cfg(test)]
 mod tests {
+    use std::str::FromStr;
     use std::sync::{Arc, Mutex};
 
     use super::*;
@@ -345,5 +455,70 @@ mod tests {
     fn video_caps_unknown() {
         gst::init().unwrap();
         let _caps = video_make_raw_caps(&[crate::VideoFormat::Unknown]);
+    }
+
+    #[test]
+    #[cfg(feature = "v1_30")]
+    fn fixate_multiple_formats() {
+        gst::init().unwrap();
+
+        // Test taken from:
+        // gstreamer/subprojects/gst-plugins-base/tests/check/libs/video-convertscale-helper.c
+
+        let element = gst::ElementFactory::make("videoconvertscale")
+            .build()
+            .unwrap();
+        let incaps =
+            gst::Caps::from_str("video/x-raw,format=YUY2,width=(int)1280,height=(int)720").unwrap();
+        let outcaps = gst::Caps::from_str(
+            "video/x-raw,format=YUY2,width=(int)640,height=(int)480;video/x-raw,format=RGB,width=(int)1280,height=(int)720;video/x-raw,format=YUY2,width=(int)1280,height=(int)720",
+        ).unwrap();
+        let expected = gst::Caps::from_str(
+            "video/x-raw,format=YUY2,width=1280,height=720,pixel-aspect-ratio=(fraction)1/1",
+        )
+        .unwrap();
+        let fixed = convertscale_fixate_caps(
+            &element,
+            gst::PadDirection::Src,
+            crate::VideoOrientationMethod::Identity,
+            crate::VideoConvertScaleFixateFlags::FORMAT | crate::VideoConvertScaleFixateFlags::SIZE,
+            &incaps,
+            &outcaps,
+        )
+        .unwrap();
+
+        assert_eq!(fixed, expected);
+    }
+
+    #[test]
+    #[cfg(feature = "v1_30")]
+    fn fixate_format_with_custom_loss() {
+        gst::init().unwrap();
+
+        let element = gst::ElementFactory::make("videoconvertscale")
+            .build()
+            .unwrap();
+        let incaps =
+            gst::Caps::from_str("video/x-raw,format=YUY2,width=(int)1280,height=(int)720").unwrap();
+        let outcaps = gst::Caps::from_str(
+                   "video/x-raw,format=YUY2,width=(int)640,height=(int)480;video/x-raw,format=RGB,width=(int)1280,height=(int)720;video/x-raw,format=YUY2,width=(int)1280,height=(int)720",
+            ).unwrap();
+        let expected =
+            gst::Caps::from_str("video/x-raw,format=RGB,width=(int)1280,height=(int)720,pixel-aspect-ratio=(fraction)1/1").unwrap();
+        let fixed = convertscale_fixate_caps_with_format_loss_func(
+            &element,
+            gst::PadDirection::Src,
+            crate::VideoOrientationMethod::Identity,
+            crate::VideoConvertScaleFixateFlags::FORMAT | crate::VideoConvertScaleFixateFlags::SIZE,
+            &incaps,
+            &outcaps,
+            |elem, _in_info, out_info, _out_features, _ins, _outs| {
+                assert_eq!(elem, &element);
+                if out_info.is_rgb() { -1_000 } else { 0 }
+            },
+        )
+        .unwrap();
+
+        assert_eq!(fixed, expected);
     }
 }
