@@ -23,7 +23,8 @@ generate = [
     "GstAnalytics.RelTypes",
     "GstAnalytics.SegmentationType",
     "GstAnalytics.TensorDataType",
-    "GstAnalytics.TensorDimOrder"
+    "GstAnalytics.TensorDimOrder",
+    "GstAnalytics.VideoError",
 ]
 
 manual = [
