@@ -4,6 +4,9 @@
 // DO NOT EDIT
 
 use crate::ffi;
+#[cfg(feature = "v1_30")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+use glib::prelude::*;
 #[cfg(feature = "v1_26")]
 #[cfg_attr(docsrs, doc(cfg(feature = "v1_26")))]
 use glib::translate::*;
@@ -348,6 +351,81 @@ impl FromGlib<ffi::GstTensorDimOrder> for TensorDimOrder {
             ffi::GST_TENSOR_DIM_ORDER_ROW_MAJOR => Self::RowMajor,
             ffi::GST_TENSOR_DIM_ORDER_COL_MAJOR => Self::ColMajor,
             value => Self::__Unknown(value),
+        }
+    }
+}
+
+#[cfg(feature = "v1_30")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+#[derive(Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Clone, Copy)]
+#[non_exhaustive]
+#[doc(alias = "GstAnalyticsVideoError")]
+pub enum VideoError {
+    #[doc(alias = "GST_ANALYTICS_VIDEO_ERROR_UNSUPPORTED_DIMS")]
+    UnsupportedDims,
+    #[doc(alias = "GST_ANALYTICS_VIDEO_ERROR_UNSUPPORTED_FORMAT")]
+    UnsupportedFormat,
+    #[doc(alias = "GST_ANALYTICS_VIDEO_ERROR_CAPS_MISMATCH")]
+    CapsMismatch,
+    #[doc(hidden)]
+    __Unknown(i32),
+}
+
+#[cfg(feature = "v1_30")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+#[doc(hidden)]
+impl IntoGlib for VideoError {
+    type GlibType = ffi::GstAnalyticsVideoError;
+
+    #[inline]
+    fn into_glib(self) -> ffi::GstAnalyticsVideoError {
+        match self {
+            Self::UnsupportedDims => ffi::GST_ANALYTICS_VIDEO_ERROR_UNSUPPORTED_DIMS,
+            Self::UnsupportedFormat => ffi::GST_ANALYTICS_VIDEO_ERROR_UNSUPPORTED_FORMAT,
+            Self::CapsMismatch => ffi::GST_ANALYTICS_VIDEO_ERROR_CAPS_MISMATCH,
+            Self::__Unknown(value) => value,
+        }
+    }
+}
+
+#[cfg(feature = "v1_30")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+#[doc(hidden)]
+impl FromGlib<ffi::GstAnalyticsVideoError> for VideoError {
+    #[inline]
+    unsafe fn from_glib(value: ffi::GstAnalyticsVideoError) -> Self {
+        skip_assert_initialized!();
+
+        match value {
+            ffi::GST_ANALYTICS_VIDEO_ERROR_UNSUPPORTED_DIMS => Self::UnsupportedDims,
+            ffi::GST_ANALYTICS_VIDEO_ERROR_UNSUPPORTED_FORMAT => Self::UnsupportedFormat,
+            ffi::GST_ANALYTICS_VIDEO_ERROR_CAPS_MISMATCH => Self::CapsMismatch,
+            value => Self::__Unknown(value),
+        }
+    }
+}
+
+#[cfg(feature = "v1_30")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+impl glib::error::ErrorDomain for VideoError {
+    #[inline]
+    fn domain() -> glib::Quark {
+        skip_assert_initialized!();
+
+        unsafe { from_glib(ffi::gst_analytics_video_error_quark()) }
+    }
+
+    #[inline]
+    fn code(self) -> i32 {
+        self.into_glib()
+    }
+
+    #[inline]
+    #[allow(clippy::match_single_binding)]
+    fn from(code: i32) -> Option<Self> {
+        skip_assert_initialized!();
+        match unsafe { from_glib(code) } {
+            value => Some(value),
         }
     }
 }

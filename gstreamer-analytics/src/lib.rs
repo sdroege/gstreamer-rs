@@ -109,6 +109,10 @@ pub use crate::batchmeta::*;
 #[cfg_attr(docsrs, doc(cfg(feature = "v1_28")))]
 mod model_info;
 
+#[cfg(feature = "v1_30")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+pub mod video_util;
+
 mod enums;
 
 // Re-export all the traits in a prelude module, so that applications

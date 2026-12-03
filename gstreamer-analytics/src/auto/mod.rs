@@ -26,6 +26,9 @@ pub use self::enums::TensorDataType;
 #[cfg(feature = "v1_26")]
 #[cfg_attr(docsrs, doc(cfg(feature = "v1_26")))]
 pub use self::enums::TensorDimOrder;
+#[cfg(feature = "v1_30")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+pub use self::enums::VideoError;
 
 mod flags;
 #[cfg(feature = "v1_30")]
