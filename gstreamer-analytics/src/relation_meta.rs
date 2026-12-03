@@ -398,6 +398,11 @@ pub trait AnalyticsMetaRefMutExt<'a>: sealed::Sealed {
     fn mtd_mut<T: AnalyticsMtd>(&'a mut self, an_meta_id: u32)
     -> Option<AnalyticsMtdRefMut<'a, T>>;
 
+    #[cfg(feature = "v1_30")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+    #[doc(alias = "gst_analytics_relation_meta_remove_mtd")]
+    fn remove_mtd(&mut self, an_meta_id: u32) -> bool;
+
     fn iter_mut<T: AnalyticsMtd>(&'a mut self) -> AnalyticsMtdIterMut<'a, T>;
     fn iter_direct_related_mut<T: AnalyticsMtd>(
         &'a mut self,
@@ -428,6 +433,18 @@ impl<'a> AnalyticsMetaRefMutExt<'a>
             } else {
                 None
             }
+        }
+    }
+
+    #[cfg(feature = "v1_30")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+    #[doc(alias = "gst_analytics_relation_meta_remove_mtd")]
+    fn remove_mtd(&mut self, an_meta_id: u32) -> bool {
+        unsafe {
+            from_glib(ffi::gst_analytics_relation_meta_remove_mtd(
+                self.as_mut_ptr(),
+                an_meta_id,
+            ))
         }
     }
 
@@ -778,5 +795,40 @@ mod tests {
         for mut item in meta.iter_mut::<AnalyticsTrackingMtd>() {
             item.set_lost().unwrap();
         }
+    }
+
+    #[test]
+    #[cfg(feature = "v1_30")]
+    pub fn add_and_remove_mtd() {
+        gst::init().unwrap();
+
+        let mut buf = gst::Buffer::new();
+        let _ = AnalyticsRelationMeta::add(buf.make_mut());
+
+        let od1_id = {
+            let mut meta = buf.make_mut().meta_mut::<AnalyticsRelationMeta>().unwrap();
+            let od = meta
+                .add_od_mtd(glib::Quark::from_str("blb"), 0, 1, 10, 20, 0.8)
+                .unwrap();
+            od.id()
+        };
+
+        {
+            let meta = buf.meta::<AnalyticsRelationMeta>().unwrap();
+            assert!(meta.mtd::<AnalyticsODMtd>(od1_id).is_some());
+        }
+
+        {
+            let mut meta = buf.make_mut().meta_mut::<AnalyticsRelationMeta>().unwrap();
+
+            let removed = meta.remove_mtd(od1_id);
+            assert!(removed);
+
+            let removed_again = meta.remove_mtd(od1_id);
+            assert!(!removed_again);
+        }
+
+        let meta = buf.meta::<AnalyticsRelationMeta>().unwrap();
+        assert!(meta.mtd::<AnalyticsAnyMtd>(od1_id).is_none());
     }
 }
