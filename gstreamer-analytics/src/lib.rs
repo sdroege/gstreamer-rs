@@ -113,6 +113,10 @@ mod model_info;
 #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
 pub mod video_util;
 
+#[cfg(feature = "v1_30")]
+#[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
+pub mod inference_util;
+
 mod enums;
 
 // Re-export all the traits in a prelude module, so that applications
