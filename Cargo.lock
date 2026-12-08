@@ -1054,6 +1054,7 @@ name = "gstreamer-analytics-sys"
 version = "0.25.4"
 dependencies = [
  "glib-sys",
+ "gobject-sys",
  "gstreamer-sys",
  "gstreamer-video-sys",
  "libc",
