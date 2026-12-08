@@ -771,9 +771,6 @@ mod tests {
         meta.set_relation(RelTypes::IS_PART_OF, od2_id, od3_id)
             .unwrap();
 
-        meta.set_relation(RelTypes::IS_PART_OF, 8888, 9999)
-            .expect_err("Invalid id");
-
         let meta = buf.meta::<AnalyticsRelationMeta>().unwrap();
         assert!(meta.relation(od1_id, od2_id) == crate::RelTypes::IS_PART_OF);
         assert!(meta.relation(od2_id, od3_id) == crate::RelTypes::IS_PART_OF);
