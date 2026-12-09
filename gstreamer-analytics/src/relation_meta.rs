@@ -105,6 +105,9 @@ impl AnalyticsRelationMeta {
         an_meta_first_id: u32,
         an_meta_second_id: u32,
     ) -> Result<(), glib::BoolError> {
+        debug_assert!(self.mtd_exist(an_meta_first_id));
+        debug_assert!(self.mtd_exist(an_meta_second_id));
+
         let ret = unsafe {
             from_glib(ffi::gst_analytics_relation_meta_set_relation(
                 self.as_mut_ptr(),
@@ -128,6 +131,9 @@ impl AnalyticsRelationMeta {
 
     #[doc(alias = "gst_analytics_relation_meta_get_relation")]
     pub fn relation(&self, an_meta_first_id: u32, an_meta_second_id: u32) -> crate::RelTypes {
+        debug_assert!(self.mtd_exist(an_meta_first_id));
+        debug_assert!(self.mtd_exist(an_meta_second_id));
+
         unsafe {
             from_glib(ffi::gst_analytics_relation_meta_get_relation(
                 self.as_mut_ptr(),
@@ -145,6 +151,9 @@ impl AnalyticsRelationMeta {
         relation_span: i32,
         cond_types: crate::RelTypes,
     ) -> bool {
+        debug_assert!(self.mtd_exist(an_meta_first_id));
+        debug_assert!(self.mtd_exist(an_meta_second_id));
+
         unsafe {
             from_glib(ffi::gst_analytics_relation_meta_exist(
                 self.as_mut_ptr(),
@@ -165,6 +174,9 @@ impl AnalyticsRelationMeta {
         relation_span: i32,
         cond_types: crate::RelTypes,
     ) -> Result<AnalyticsRelationPath, glib::BoolError> {
+        debug_assert!(self.mtd_exist(an_meta_first_id));
+        debug_assert!(self.mtd_exist(an_meta_second_id));
+
         let mut array = std::ptr::null_mut::<glib::ffi::GArray>();
         let ret = unsafe {
             from_glib(ffi::gst_analytics_relation_meta_exist(
@@ -181,6 +193,29 @@ impl AnalyticsRelationMeta {
             Ok(AnalyticsRelationPath { garray: array })
         } else {
             Err(glib::bool_error!("Such relation doesn't exist"))
+        }
+    }
+
+    pub fn mtd_exist(&self, an_meta_id: u32) -> bool {
+        // TODO: This is almost exactly the same as AnalyticsMetaRefExt::mtd()
+        // On the C side perhaps we should add a function that returns whether
+        // a given mtd id actually corresponds to a valid id, since the below method
+        // has the overhead of filling up the rlt out param. Then we can swap out
+        // all assertions using this method in the other mtd related methods, and
+        // make them proper assertions instead of debug ones.
+        unsafe {
+            let mut mtd = std::mem::MaybeUninit::uninit();
+            let ret = from_glib(ffi::gst_analytics_relation_meta_get_mtd(
+                self.as_mut_ptr(),
+                an_meta_id,
+                AnalyticsAnyMtd::mtd_type(),
+                mtd.as_mut_ptr(),
+            ));
+
+            if ret {
+                mtd.assume_init_drop();
+            }
+            ret
         }
     }
 
