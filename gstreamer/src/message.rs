@@ -2161,23 +2161,12 @@ impl Progress {
 
     #[doc(alias = "gst_message_parse_progress")]
     pub fn get(&self) -> (crate::ProgressType, &str, &str) {
-        unsafe {
-            let mut type_ = mem::MaybeUninit::uninit();
-            let mut code = ptr::null_mut();
-            let mut text = ptr::null_mut();
-
-            ffi::gst_message_parse_progress(
-                self.as_mut_ptr(),
-                type_.as_mut_ptr(),
-                &mut code,
-                &mut text,
-            );
-
-            let code = CStr::from_ptr(code).to_str().unwrap();
-            let text = CStr::from_ptr(text).to_str().unwrap();
-
-            (from_glib(type_.assume_init()), code, text)
-        }
+        let structure = self.structure().unwrap();
+        (
+            structure.get("type").unwrap(),
+            structure.get("code").unwrap(),
+            structure.get("text").unwrap(),
+        )
     }
 
     #[doc(alias = "gst_message_parse_progress")]
@@ -4740,6 +4729,22 @@ mod tests {
                 assert_eq!(buffering_msg.percent(), 42);
             }
             _ => panic!("buffering_msg.view() is not a MessageView::Buffering(_)"),
+        }
+    }
+
+    #[test]
+    fn test_progress() {
+        crate::init().unwrap();
+
+        let msg = Progress::new(crate::ProgressType::Complete, "code", "text");
+        match msg.view() {
+            MessageView::Progress(progress) => {
+                assert_eq!(
+                    progress.get(),
+                    (crate::ProgressType::Complete, "code", "text")
+                );
+            }
+            _ => panic!("msg.view() is not a MessageView::Progress(_)"),
         }
     }
 

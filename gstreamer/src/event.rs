@@ -1943,13 +1943,7 @@ impl TocSelect<Event> {
 impl TocSelect {
     #[doc(alias = "get_uid")]
     pub fn uid(&self) -> &str {
-        unsafe {
-            let mut uid = ptr::null_mut();
-
-            ffi::gst_event_parse_toc_select(self.as_mut_ptr(), &mut uid);
-
-            CStr::from_ptr(uid).to_str().unwrap()
-        }
+        self.structure().unwrap().get::<&str>("uid").unwrap()
     }
 }
 
@@ -3458,5 +3452,16 @@ mod tests {
             _ => unreachable!(),
         };
         assert_eq!(streams.iter().collect::<Vec<_>>(), s);
+    }
+
+    #[test]
+    fn test_toc_select() {
+        crate::init().unwrap();
+
+        let event = crate::event::TocSelect::new("event");
+        match event.view() {
+            EventView::TocSelect(toc_select) => assert_eq!(toc_select.uid(), "event"),
+            _ => unreachable!(),
+        }
     }
 }
