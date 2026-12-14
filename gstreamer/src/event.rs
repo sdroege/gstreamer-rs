@@ -1144,16 +1144,11 @@ impl Toc {
     #[doc(alias = "get_toc")]
     #[doc(alias = "gst_event_parse_toc")]
     pub fn toc(&self) -> (&crate::TocRef, bool) {
-        unsafe {
-            let mut toc = ptr::null_mut();
-            let mut updated = mem::MaybeUninit::uninit();
-
-            ffi::gst_event_parse_toc(self.as_mut_ptr(), &mut toc, updated.as_mut_ptr());
-            (
-                crate::TocRef::from_ptr(toc),
-                from_glib(updated.assume_init()),
-            )
-        }
+        let structure = self.structure().unwrap();
+        (
+            structure.get("toc").unwrap(),
+            structure.get("updated").unwrap(),
+        )
     }
 
     #[doc(alias = "get_toc_owned")]
