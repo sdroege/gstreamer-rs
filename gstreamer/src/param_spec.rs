@@ -447,9 +447,41 @@ fn run_build_hooks(pspec: &ParamSpec, hooks: BuildHooks) {
     }
 }
 
-#[cfg(feature = "v1_30")]
-#[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
 pub trait GstParamSpecExt: AsRef<ParamSpec> {
+    // rustdoc-stripper-ignore-next
+    /// Returns `true` if the property is controllable
+    fn is_controllable(&self) -> bool {
+        self.as_ref()
+            .flags()
+            .contains(crate::PARAM_FLAG_CONTROLLABLE)
+    }
+
+    // rustdoc-stripper-ignore-next
+    /// Returns `true` if the property can be changed in ready state
+    fn is_mutable_ready(&self) -> bool {
+        self.as_ref()
+            .flags()
+            .contains(crate::PARAM_FLAG_MUTABLE_READY)
+    }
+
+    // rustdoc-stripper-ignore-next
+    /// Returns `true` if the property can be changed in paused state
+    fn is_mutable_paused(&self) -> bool {
+        self.as_ref()
+            .flags()
+            .contains(crate::PARAM_FLAG_MUTABLE_PAUSED)
+    }
+
+    // rustdoc-stripper-ignore-next
+    /// Returns `true` if the property can be changed in playing state
+    fn is_mutable_playing(&self) -> bool {
+        self.as_ref()
+            .flags()
+            .contains(crate::PARAM_FLAG_MUTABLE_PLAYING)
+    }
+
+    #[cfg(feature = "v1_30")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "v1_30")))]
     // rustdoc-stripper-ignore-next
     /// Returns the semantic kind of the property, if one was set
     #[doc(alias = "gst_param_spec_get_kind")]
@@ -467,7 +499,6 @@ pub trait GstParamSpecExt: AsRef<ParamSpec> {
     }
 }
 
-#[cfg(feature = "v1_30")]
 impl<T> GstParamSpecExt for T where T: AsRef<ParamSpec> {}
 
 #[cfg(feature = "v1_30")]
@@ -518,7 +549,7 @@ mod tests {
     fn test_trait() {
         crate::init().unwrap();
 
-        let _pspec = ParamSpecFraction::builder("foo")
+        let pspec = ParamSpecFraction::builder("foo")
             .nick("Foo")
             .blurb("Foo Bar")
             .minimum((0, 1).into())
@@ -527,6 +558,20 @@ mod tests {
             .readwrite()
             .mutable_playing()
             .build();
+        assert!(pspec.is_mutable_playing());
+        assert!(!pspec.is_mutable_paused());
+        assert!(!pspec.is_mutable_ready());
+        assert!(!pspec.is_controllable());
+
+        let pspec = glib::ParamSpecBoolean::builder("bar")
+            .controllable()
+            .mutable_ready()
+            .mutable_paused()
+            .build();
+        assert!(pspec.is_controllable());
+        assert!(pspec.is_mutable_ready());
+        assert!(pspec.is_mutable_paused());
+        assert!(!pspec.is_mutable_playing());
     }
 
     #[cfg(feature = "v1_30")]
@@ -618,7 +663,7 @@ mod tests {
                 kind.get::<&str>(PROP_KIND_FIELD_SUBTYPE).unwrap(),
                 PROP_KIND_SUBTYPE_PATH.as_str()
             );
-            assert!(location.flags().contains(crate::PARAM_FLAG_MUTABLE_READY));
+            assert!(location.is_mutable_ready());
 
             let bitrate = element.find_property("bitrate").unwrap();
             let kind = bitrate.kind().unwrap();

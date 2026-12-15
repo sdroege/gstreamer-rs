@@ -400,7 +400,6 @@ pub mod prelude {
     pub use crate::bus_windows::WindowsBusExtManual;
     #[cfg(feature = "v1_18")]
     pub use crate::gtype::PluginApiExt;
-    #[cfg(feature = "v1_30")]
     pub use crate::param_spec::GstParamSpecExt;
     pub use crate::{
         auto::traits::*,
