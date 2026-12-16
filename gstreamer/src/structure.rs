@@ -160,6 +160,33 @@ impl Structure {
 
         structure
     }
+
+    // rustdoc-stripper-ignore-next
+    /// Parses a [`Structure`] from the beginning of `s`.
+    ///
+    /// Returns the parsed structure and the remaining, unconsumed part of
+    /// `s`. The parser stops at the end of the first structure; any data
+    /// after that point is not consumed and not part of the structure.
+    ///
+    /// This is a wrapper around `gst_structure_from_string()` with a non-NULL
+    /// `end` pointer. Unlike parsing with [`str::FromStr`], no warning is
+    /// logged when `s` contains data after the structure.
+    #[doc(alias = "gst_structure_from_string")]
+    pub fn from_str_with_end(s: &str) -> Result<(Self, &str), glib::BoolError> {
+        assert_initialized_main_thread!();
+        let (structure, consumed) = unsafe {
+            s.run_with_gstr(|s| {
+                let mut end: *mut std::ffi::c_char = ptr::null_mut();
+                let structure = ffi::gst_structure_from_string(s.as_ptr(), &mut end);
+                if structure.is_null() {
+                    return Err(glib::bool_error!("Failed to parse structure from string"));
+                }
+                let consumed = (end as usize) - (s.as_ptr() as usize);
+                Ok((Self(ptr::NonNull::new_unchecked(structure)), consumed))
+            })
+        }?;
+        Ok((structure, &s[consumed..]))
+    }
 }
 
 impl IntoGlibPtr<*mut ffi::GstStructure> for Structure {
@@ -2323,6 +2350,39 @@ mod tests {
         assert_eq!(s.get::<u32>("f2"), Ok(123));
 
         assert_eq!(a, s.to_string());
+    }
+
+    #[test]
+    fn test_from_str_with_end() {
+        crate::init().unwrap();
+
+        // The whole string is consumed.
+        let (s, rest) = Structure::from_str_with_end("Test, f1=(string)abc, f2=(uint)123").unwrap();
+        assert_eq!(s.name(), "Test");
+        assert_eq!(s.get::<&str>("f1"), Ok("abc"));
+        assert_eq!(s.get::<u32>("f2"), Ok(123));
+        assert_eq!(rest, "");
+
+        // A ';' terminates the structure and is consumed.
+        let (s, rest) = Structure::from_str_with_end("Test, f1=(string)abc;").unwrap();
+        assert_eq!(s.get::<&str>("f1"), Ok("abc"));
+        assert_eq!(rest, "");
+
+        // Data after the structure is not consumed.
+        let (s, rest) = Structure::from_str_with_end("Test, f1=(string)abc;trailing").unwrap();
+        assert_eq!(s.get::<&str>("f1"), Ok("abc"));
+        assert_eq!(rest, "trailing");
+
+        // Long inputs (>= 384 bytes) take the heap-allocated `GStr` path and
+        // must report the same remaining part.
+        let long = format!("Test, f1=(string)\"{}\";trailing", "a".repeat(400));
+        let (s, rest) = Structure::from_str_with_end(&long).unwrap();
+        assert_eq!(s.get::<&str>("f1").unwrap().len(), 400);
+        assert_eq!(rest, "trailing");
+
+        // Parsing errors are reported as errors.
+        assert!(Structure::from_str_with_end("").is_err());
+        assert!(Structure::from_str_with_end("$$$").is_err());
     }
 
     #[test]
