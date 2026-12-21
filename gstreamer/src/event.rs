@@ -2061,6 +2061,24 @@ impl CustomBothOob<Event> {
 
 impl_debug_concrete_event!(CustomBothOob);
 
+impl Event {
+    /// Creates a new custom event of the given type, taking ownership of
+    /// `structure`.
+    ///
+    /// The event type does not have to be one of the custom event types. Only
+    /// non-custom event types can be created through the typed event
+    /// constructors, e.g. `Event::new_stream_start()`.
+    #[doc(alias = "gst_event_new_custom")]
+    pub fn new_custom(type_: EventType, structure: Option<crate::Structure>) -> Event {
+        skip_assert_initialized!();
+
+        unsafe {
+            let event = ffi::gst_event_new_custom(type_.into_glib(), structure.into_glib_ptr());
+            from_glib_full(event)
+        }
+    }
+}
+
 declare_concrete_event!(Other, T);
 impl_debug_concrete_event!(Other);
 
@@ -3156,6 +3174,32 @@ mod tests {
             }
             _ => panic!("flush_stop_evt.view() is not an EventView::FlushStop(_)"),
         }
+    }
+
+    #[test]
+    fn test_new_custom() {
+        crate::init().unwrap();
+
+        let structure = crate::Structure::builder("test").build();
+        let event = Event::new_custom(EventType::CustomUpstream, Some(structure));
+
+        assert_eq!(event.type_(), EventType::CustomUpstream);
+        assert_eq!(
+            event.structure().unwrap().name().as_str(),
+            "test",
+            "structure was not transferred to the event"
+        );
+
+        let event = Event::new_custom(
+            EventType::Unknown,
+            Some(crate::Structure::new_empty("test2")),
+        );
+        assert_eq!(event.type_(), EventType::Unknown);
+        assert_eq!(event.structure().unwrap().name().as_str(), "test2");
+
+        let event = Event::new_custom(EventType::CustomBoth, None);
+        assert_eq!(event.type_(), EventType::CustomBoth);
+        assert!(event.structure().is_none());
     }
 
     #[test]
