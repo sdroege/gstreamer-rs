@@ -88,7 +88,7 @@ pub trait DeviceProviderImplExt: DeviceProviderImpl {
             let data = Self::type_data();
             let parent_class = data.as_ref().parent_class() as *mut ffi::GstDeviceProviderClass;
             if let Some(f) = (*parent_class).probe {
-                FromGlibPtrContainer::from_glib_full(f(self
+                FromGlibPtrContainer::from_glib_container(f(self
                     .obj()
                     .unsafe_cast_ref::<DeviceProvider>()
                     .to_glib_none()
@@ -172,7 +172,13 @@ unsafe extern "C" fn device_provider_probe<T: DeviceProviderImpl>(
         let instance = &*(ptr as *mut T::Instance);
         let imp = instance.imp();
 
-        imp.probe().to_glib_full()
+        let devices = imp.probe();
+        for device in &devices {
+            glib::gobject_ffi::g_object_force_floating(
+                device.as_ptr() as *mut glib::gobject_ffi::GObject
+            );
+        }
+        devices.to_glib_full()
     }
 }
 

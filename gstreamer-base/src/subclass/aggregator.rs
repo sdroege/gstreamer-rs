@@ -430,7 +430,7 @@ pub trait AggregatorImplExt: AggregatorImpl {
             let f = (*parent_class)
                 .create_new_pad
                 .expect("Missing parent function `create_new_pad`");
-            from_glib_full(f(
+            from_glib_none(f(
                 self.obj().unsafe_cast_ref::<Aggregator>().to_glib_none().0,
                 templ.to_glib_none().0,
                 req_name.to_glib_none().0,
@@ -906,7 +906,7 @@ unsafe extern "C" fn aggregator_create_new_pad<T: AggregatorImpl>(
         let instance = &*(ptr as *mut T::Instance);
         let imp = instance.imp();
 
-        gst::element_panic_to_error!(imp, None, {
+        let pad: *mut ffi::GstAggregatorPad = gst::element_panic_to_error!(imp, None, {
             let req_name: Borrowed<Option<glib::GString>> = from_glib_borrow(req_name);
 
             imp.create_new_pad(
@@ -917,7 +917,13 @@ unsafe extern "C" fn aggregator_create_new_pad<T: AggregatorImpl>(
                     .as_ref(),
             )
         })
-        .into_glib_ptr()
+        .into_glib_ptr();
+
+        if !pad.is_null() {
+            glib::gobject_ffi::g_object_force_floating(pad as *mut glib::gobject_ffi::GObject);
+        }
+
+        pad
     }
 }
 

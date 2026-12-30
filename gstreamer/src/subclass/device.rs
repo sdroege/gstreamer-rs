@@ -28,8 +28,7 @@ pub trait DeviceImplExt: DeviceImpl {
                     name.to_glib_none().0,
                 );
 
-                // Don't steal floating reference here but pass it further to the caller
-                Option::<_>::from_glib_full(ptr).ok_or_else(|| {
+                Option::<_>::from_glib_none(ptr).ok_or_else(|| {
                     loggable_error!(
                         crate::CAT_RUST,
                         "Failed to create element using the parent function"
